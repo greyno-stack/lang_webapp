@@ -4,11 +4,13 @@ import {
   type SignupResponse,
   loginRequestSchema,
   type LoginResponse,
+  type MeResponse,
 } from '@app/shared';
 import { prisma } from '../db.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { hashPassword, verifyPassword } from './password.js';
-import { setAuthCookie } from './token.js';
+import { clearAuthCookie, setAuthCookie } from './token.js';
+import { requireAuth } from './middleware.js';
 
 // The columns that are safe to send to the browser. Reused by login and /me later.
 export const publicUserSelect = {
@@ -73,4 +75,30 @@ authRouter.post('/signup', async (req, res) => {
     }
     throw err; // anything else is a real bug: let Express turn it into a 500
   }
+});
+
+authRouter.get('/me', requireAuth, async (req, res) => {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Not logged in' });
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    select: {
+      ...publicUserSelect,
+    },
+  });
+
+  if (!user) {
+    return res.status(401).json({ error: 'Missing user' });
+  }
+
+  const response: MeResponse = { user };
+
+  return res.status(200).json(response);
+});
+
+authRouter.post('/logout', (_, res) => {
+  clearAuthCookie(res);
+  return res.status(204).end();
 });

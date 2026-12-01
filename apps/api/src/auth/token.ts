@@ -22,12 +22,16 @@ export function signToken(user: AuthUser): string {
   });
 }
 
+const cookieOptions = {
+  httpOnly: true, // page JavaScript can't read it
+  sameSite: 'lax', // not sent on requests started by other sites (CSRF protection)
+  secure: process.env.NODE_ENV === 'production', // HTTPS only, in production
+} as const;
+
 export function setAuthCookie(res: Response, user: AuthUser): void {
   res.cookie(AUTH_COOKIE, signToken(user), {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
+    ...cookieOptions,
+    maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000, // the browser deletes it after 7 days (in ms)
   });
 }
 
@@ -47,4 +51,8 @@ export function verifyToken(token: string): AuthUser | null {
   } catch {
     return null;
   }
+}
+
+export function clearAuthCookie(res: Response): void {
+  res.clearCookie(AUTH_COOKIE, cookieOptions);
 }
