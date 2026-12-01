@@ -23,7 +23,7 @@ export const publicUserSchema = z.object({
   id: z.string(),
   email: emailSchema,
   role: roleSchema,
-  xp: z.nonnegative(),
+  xp: z.number().positive().int(),
   level: levelSchema,
 });
 
@@ -36,3 +36,6 @@ export type SignupResponse = z.infer<typeof signupResponseSchema>;
 
 export const loginResponseSchema = signupResponseSchema;
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
+
+export const meResponseSchema = loginResponseSchema;
+export type MeResponse = z.infer<typeof meResponseSchema>;

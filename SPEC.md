@@ -253,8 +253,8 @@ Decisions made:
 - [x] 2.2 Password hashing helper (bcrypt) + unit tests (Vitest set up here)
 - [x] 2.3 `POST /api/auth/signup`: validate, hash, create user
 - [x] 2.4 `POST /api/auth/login`: verify password, set JWT in an httpOnly cookie
-- [ ] 2.5 Auth middleware: read the cookie, verify the JWT, attach the user to the request
-- [ ] 2.6 `GET /api/me` and `POST /api/auth/logout`
+- [x] 2.5 Auth middleware: read the cookie, verify the JWT, attach the user to the request
+- [ ] 2.6 `GET /api/auth/me` and `POST /api/auth/logout`
 - [ ] 2.7 Role middleware (`requireRole('ADMIN')`)
 - [ ] 2.8 API route tests for signup/login/me (Supertest + a test database); add tests to CI
 - [ ] 2.9 Web: add React Router and React Query
@@ -281,6 +281,12 @@ Decisions made:
   the endpoint can't be used to find out who has an account
 - ESLint's `no-unused-vars` uses `ignoreRestSiblings`, so `const { passwordHash, ...user }`
   can drop a field without a lint error
+- Cookies are parsed with `cookie-parser`; `requireAuth` responds 401 when the `token`
+  cookie is missing or invalid, otherwise sets `req.user` (`{ id, role }`)
+- `verifyToken` returns `null` instead of throwing, accepts only `HS256`, and checks the
+  decoded payload with a Zod schema rather than casting `jwt.verify`'s result
+- `req.user` is typed through declaration merging in `apps/api/src/types/express.d.ts`
+- Vitest sets a fixed `JWT_SECRET` in `apps/api/vitest.config.ts`, so tests don't need `.env`
 
 ### Phase 3: Core quiz loop (Tagalog → English)
 
@@ -359,7 +365,6 @@ sentence building (word tiles), matching pairs.
 
 ## Next step
 
-Phase 2, step 2.5: auth middleware that reads the `token` cookie, verifies the JWT and
-attaches the user to the request (401 when missing or invalid). Choosing a direction is
-deferred
-to Phase 6; until then, questions are asked Tagalog → English.
+Phase 2, step 2.6: `GET /api/auth/me` (protected by `requireAuth`, returns the public user from
+the database) and `POST /api/auth/logout` (clears the `token` cookie). Choosing a direction
+is deferred to Phase 6; until then, questions are asked Tagalog → English.
