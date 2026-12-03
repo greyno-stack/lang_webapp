@@ -254,7 +254,7 @@ Decisions made:
 - [x] 2.3 `POST /api/auth/signup`: validate, hash, create user
 - [x] 2.4 `POST /api/auth/login`: verify password, set JWT in an httpOnly cookie
 - [x] 2.5 Auth middleware: read the cookie, verify the JWT, attach the user to the request
-- [ ] 2.6 `GET /api/auth/me` and `POST /api/auth/logout`
+- [x] 2.6 `GET /api/auth/me` and `POST /api/auth/logout`
 - [ ] 2.7 Role middleware (`requireRole('ADMIN')`)
 - [ ] 2.8 API route tests for signup/login/me (Supertest + a test database); add tests to CI
 - [ ] 2.9 Web: add React Router and React Query
@@ -287,6 +287,11 @@ Decisions made:
   decoded payload with a Zod schema rather than casting `jwt.verify`'s result
 - `req.user` is typed through declaration merging in `apps/api/src/types/express.d.ts`
 - Vitest sets a fixed `JWT_SECRET` in `apps/api/vitest.config.ts`, so tests don't need `.env`
+- `GET /api/auth/me` reads the user fresh from the database (XP and level change; a deleted
+  account gets 401). `POST /api/auth/logout` needs no auth, always returns 204, and clears
+  the cookie with the same options it was set with (shared `cookieOptions` in `token.ts`)
+- Logout only deletes the browser's copy; an issued JWT stays valid until it expires. This
+  is the accepted trade-off of stateless tokens for this app
 
 ### Phase 3: Core quiz loop (Tagalog → English)
 
@@ -365,6 +370,5 @@ sentence building (word tiles), matching pairs.
 
 ## Next step
 
-Phase 2, step 2.6: `GET /api/auth/me` (protected by `requireAuth`, returns the public user from
-the database) and `POST /api/auth/logout` (clears the `token` cookie). Choosing a direction
-is deferred to Phase 6; until then, questions are asked Tagalog → English.
+Phase 2, step 2.7: `requireRole('ADMIN')` middleware (403 for the wrong role, used after
+`requireAuth`), unit-tested with mocked `req`/`res`/`next`. Choosing a direction is deferred to Phase 6; until then, questions are asked Tagalog → English.
