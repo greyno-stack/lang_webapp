@@ -255,7 +255,7 @@ Decisions made:
 - [x] 2.4 `POST /api/auth/login`: verify password, set JWT in an httpOnly cookie
 - [x] 2.5 Auth middleware: read the cookie, verify the JWT, attach the user to the request
 - [x] 2.6 `GET /api/auth/me` and `POST /api/auth/logout`
-- [ ] 2.7 Role middleware (`requireRole('ADMIN')`)
+- [x] 2.7 Role middleware (`requireRole('ADMIN')`)
 - [ ] 2.8 API route tests for signup/login/me (Supertest + a test database); add tests to CI
 - [ ] 2.9 Web: add React Router and React Query
 - [ ] 2.10 Web: signup and login pages
@@ -292,6 +292,12 @@ Decisions made:
   the cookie with the same options it was set with (shared `cookieOptions` in `token.ts`)
 - Logout only deletes the browser's copy; an issued JWT stays valid until it expires. This
   is the accepted trade-off of stateless tokens for this app
+- `requireRole(role)` is a middleware factory used after `requireAuth`: 401 without a user,
+  403 for the wrong role; unit-tested with `vi.fn()` mocks instead of a server
+- Route tests use Supertest against `createApp()` and a separate `lang_test` database (from
+  `TEST_DATABASE_URL`, defaulting to the local Docker Postgres). A Vitest global setup runs
+  `prisma migrate deploy` on it first and refuses any URL without "test" in it, so tests can
+  never wipe the dev database. CI runs a Postgres service container for them
 
 ### Phase 3: Core quiz loop (Tagalog → English)
 
@@ -370,5 +376,5 @@ sentence building (word tiles), matching pairs.
 
 ## Next step
 
-Phase 2, step 2.7: `requireRole('ADMIN')` middleware (403 for the wrong role, used after
-`requireAuth`), unit-tested with mocked `req`/`res`/`next`. Choosing a direction is deferred to Phase 6; until then, questions are asked Tagalog → English.
+Phase 2, step 2.8: route tests for signup, login, me and logout with Supertest and a
+`lang_test` database, run in CI against a Postgres service. Choosing a direction is deferred to Phase 6; until then, questions are asked Tagalog → English.
