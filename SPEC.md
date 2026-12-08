@@ -256,7 +256,7 @@ Decisions made:
 - [x] 2.5 Auth middleware: read the cookie, verify the JWT, attach the user to the request
 - [x] 2.6 `GET /api/auth/me` and `POST /api/auth/logout`
 - [x] 2.7 Role middleware (`requireRole('ADMIN')`)
-- [ ] 2.8 API route tests for signup/login/me (Supertest + a test database); add tests to CI
+- [x] 2.8 API route tests for signup/login/me (Supertest + a test database); add tests to CI
 - [ ] 2.9 Web: add React Router and React Query
 - [ ] 2.10 Web: signup and login pages
 - [ ] 2.11 Web: `useMe()` hook, protected routes, logout button
@@ -376,5 +376,6 @@ sentence building (word tiles), matching pairs.
 
 ## Next step
 
-Phase 2, step 2.8: route tests for signup, login, me and logout with Supertest and a
-`lang_test` database, run in CI against a Postgres service. Choosing a direction is deferred to Phase 6; until then, questions are asked Tagalog → English.
+Phase 2, step 2.9: React Router and React Query in the web app, using the hybrid workflow
+(see CLAUDE.md): acceptance criteria first, then a plan to approve. Choosing a direction is
+deferred to Phase 6; until then, questions are asked Tagalog → English.

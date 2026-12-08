@@ -25,6 +25,26 @@ Each SPEC step goes through this loop, in small slices:
 5. **Review** (me): I read the whole diff and ask about anything I can't explain.
 6. **Ship** (me): checks pass, I write the commit message and commit.
 
+### Writing acceptance criteria (step 1)
+
+Start from the step's one-line description and go through these lenses (skip the ones
+that don't apply):
+
+1. **Who and what**: who uses it (visitor, learner, admin, other code) and what they do
+2. **Happy path**: when everything goes right, what exactly happens or appears
+3. **Inputs**: what comes in (form fields, URL, body) and what's valid
+4. **Failures**: bad input, not logged in, not found, already exists, server down
+5. **States**: loading, empty and error, for anything that fetches data
+6. **Boundaries**: zero, maximum, duplicates, casing, whitespace, refresh, back button
+7. **Always-true rules**: security (no answers or hashes sent), conventions, limits
+8. **Must keep working**: existing pages, tests and CI that this could break
+9. **Connections**: what earlier steps provide and what later steps need from this one
+10. **Out of scope**: what's tempting but belongs to a later step
+
+Habits: walk through it as the user (1–3), then try to break it (4–6), then read the
+neighboring steps and the phase's "Done when" (9–10). For every line, ask "how would I
+check this?"; if no test, click-through or command could prove it, rewrite it.
+
 Rules for the AI:
 
 - **Genuinely new concepts** (a new library or pattern I haven't used yet): I write the
