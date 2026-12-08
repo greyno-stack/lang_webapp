@@ -258,6 +258,35 @@ Decisions made:
 - [x] 2.7 Role middleware (`requireRole('ADMIN')`)
 - [x] 2.8 API route tests for signup/login/me (Supertest + a test database); add tests to CI
 - [ ] 2.9 Web: add React Router and React Query
+      _Outcome:_ the web app has real pages at their own URLs, so 2.10 can add `/signup` and
+      `/login` and 2.11 can redirect between them; and all API data (health, questions, and
+      later the logged-in user) is fetched through one shared, cached mechanism instead of
+      hand-written `useEffect` code in each component. What users see today keeps working,
+      now at `/`. Tools are already chosen in "Tech stack": React Router, TanStack Query
+
+      _Acceptance criteria (draft):_
+      - `/` shows what the app shows today: the API and database status, and the level 1
+        question list
+      - `/login` and `/signup` exist as placeholder pages with a heading (e.g. "Log in") and
+        a note that the form comes in 2.10
+      - Any other URL (e.g. `/nonsense`) shows "Page not found" with a link back to `/`
+      - Every page shows a shared header with the app name and links to Home, Log in and
+        Sign up; clicking them changes the page and URL without a full page reload
+      - The browser's back and forward buttons move between visited pages, and refreshing
+        any of these URLs in development shows the same page again
+      - Health and questions are fetched with TanStack Query, not `useEffect`: each is
+        requested once per page load (one request each in the Network tab)
+      - While loading, the existing messages show ("Checking API...", "Loading
+        questions..."); if a request still fails after one retry, the existing error
+        messages show within a few seconds
+      - A database that is down still shows `database: down` (a 503 health response is
+        data, not an error)
+      - Responses are still validated with the shared Zod schemas
+      - `pnpm check && pnpm test` pass, and CI stays green
+      - _Out of scope:_ real signup/login forms (2.10), knowing who is logged in, protected
+        pages and logout (2.11), styling (Tailwind, Phase 3), web tests (Playwright later),
+        serving deep links in production (Phase 5)
+
 - [ ] 2.10 Web: signup and login pages
 - [ ] 2.11 Web: `useMe()` hook, protected routes, logout button
 
@@ -298,6 +327,16 @@ Decisions made:
   `TEST_DATABASE_URL`, defaulting to the local Docker Postgres). A Vitest global setup runs
   `prisma migrate deploy` on it first and refuses any URL without "test" in it, so tests can
   never wipe the dev database. CI runs a Postgres service container for them
+- From 2.9 on, work follows the hybrid AI workflow in `CLAUDE.md` (criteria, plan, tests,
+  implement, review, ship), and each step is built on a branch and merged through a pull
+  request with green CI
+- Routing uses React Router 8 in declarative mode (`<BrowserRouter>`, `<Routes>`); its data
+  mode was skipped because route loaders would overlap with TanStack Query. A layout route
+  renders the shared header and an `<Outlet />`; `*` shows a "Page not found" page
+- Server data uses TanStack Query 5. Hooks live in `apps/web/src/api/` (`useHealth`,
+  `useQuestions(level)`, later `useMe`) around the existing Zod-validated fetch functions.
+  Query keys: `['health']`, `['questions', level]`. The `QueryClient` retries once
+- React Router 8 needs Node 22.22.0 or newer on every machine
 
 ### Phase 3: Core quiz loop (Tagalog → English)
 
@@ -376,6 +415,7 @@ sentence building (word tiles), matching pairs.
 
 ## Next step
 
-Phase 2, step 2.9: React Router and React Query in the web app, using the hybrid workflow
-(see CLAUDE.md): acceptance criteria first, then a plan to approve. Choosing a direction is
+Phase 2, step 2.9: criteria and plan approved (2026-12-07). On branch `2.9-routing`: AI sets
+up the packages, providers, layout and pages; Challenges: the routes in `App.tsx` and
+`useHealth()`; AI then writes `useQuestions`; review, manual checks, PR. Choosing a direction is
 deferred to Phase 6; until then, questions are asked Tagalog → English.

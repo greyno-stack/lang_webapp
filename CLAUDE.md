@@ -18,7 +18,9 @@ finished steps. The "Next step" section at the bottom says what's next.
 
 Each SPEC step goes through this loop, in small slices:
 
-1. **Spec** (me): goal and acceptance criteria, including edge cases and failure statuses.
+1. **Spec** (me, with AI help): the AI asks me the deciding questions (product choices
+   with options and a recommendation), I decide, the AI drafts acceptance criteria from my
+   answers, and I review and approve them.
 2. **Plan** (AI proposes, I approve): files touched, approach, trade-offs, before any code.
 3. **Tests** (AI drafts, I review): each test must fail if the behavior breaks.
 4. **Implement** (AI): small, focused changes that follow the conventions below.
@@ -27,8 +29,13 @@ Each SPEC step goes through this loop, in small slices:
 
 ### Writing acceptance criteria (step 1)
 
-Start from the step's one-line description and go through these lenses (skip the ones
-that don't apply):
+How the AI helps: first rewrite the step as an outcome in `SPEC.md` if it only names tools.
+Then use the lenses below to find the open product decisions and ask me about them (a few
+at a time, each with options, trade-offs and a recommendation). Don't decide them for me.
+Draft the criteria from my answers, with "Out of scope" and any "Open questions", and
+record the decisions under the phase's "Decisions made" once I approve.
+
+The lenses (skip the ones that don't apply):
 
 1. **Who and what**: who uses it (visitor, learner, admin, other code) and what they do
 2. **Happy path**: when everything goes right, what exactly happens or appears
